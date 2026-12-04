@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Página Utilizador</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+      /* Overlay covers the entire screen */
+      .overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background-color: rgba(0, 0, 0, 0.5); /* Black background with opacity */
+          display: none; /* Hidden by default */
+          z-index: 1000; /* Ensures it sits on top of other content */
+          justify-content: center;
+          align-items: center;
+      }
+      /* Modal Box */
+      #createAreaForm, #removeAreaForm {
+          background: white;
+          padding: 20px;
+          border-radius: 5px;
+          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+          width: 300px; /* Adjust width as necessary */
+          display: none; /* Hidden by default */
+          z-index: 1001; /* Above the overlay */
+      }
+      body {
+        background: #cccbc6;  /* fallback for old browsers */
+        margin: 0;
+        height: 100vh; /* Full height to manage overlay correctly */
+        overflow-x: hidden; /* Prevent horizontal scroll */
+        display: flex; /* Center content */
+        flex-direction: column; /* Align children vertically */
+        align-items: center; /* Center children horizontally */
+        justify-content: flex-start; /* Start children from the top */
+        font-family: 'Tahoma', sans-serif;
+    }
+      h1 {
+          margin-top: 20px;
+          color: #000; /* Change this to the color you want */
+      }
+      /* Add this CSS rule to create a gap between the buttons */
+    .btn {
+        cursor: pointer;
+        padding: 10px 20px;
+        background: #f9f9f9;
+        font-size: 28px;
+        border-top-right-radius: 10px;
+        border-bottom-left-radius: 10px;
+        transition: all 1s;
+        margin-right: 20px; /* Add gap between buttons */
+    }
+
+    .btn:hover {
+          transform: scale(1.05);
+      }
+
+    
+
+    /* Ensure the container of the buttons aligns them correctly */
+    .button-container {
+        display: flex;
+        align-items: center;
+    }
+
+      table {
+          width: 100%;
+          border-collapse: collapse;
+      }
+      table, th, td {
+          border: 1px solid black;
+      }
+      th, td {
+          padding: 8px;
+          text-align: left;
+      }
+      th {
+          background-color: #f2f2f2;
+      }
+      .pagination button {
+          background-color: #007bff; /* Consistent color for pagination buttons */
+          color: white; /* White text */
+          border-radius: 5px; /* Rounded borders */
+          border: none; /* No border */
+      }
+      .modal {
+          display: none;
+          position: fixed;
+          z-index: 1000;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+          overflow: auto;
+          background-color: rgba(0,0,0,0.4);
+      }
+      .modal-content {
+          background-color: #fefefe;
+          margin: 15% auto;
+          padding: 20px;
+          border: 1px solid #888;
+          width: 80%;
+          border-radius: 10px;
+      }
+      .close {
+          color: #aaaaaa;
+          float: right;
+          font-size: 28px;
+          font-weight: bold;
+      }
+      .close:hover,
+      .close:focus {
+          color: #000;
+          text-decoration: none;
+          cursor: pointer;
+      }
+      /* Styling for sensor cards */
+      .sensor-container {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 16px; /* Space between cards */
+          justify-content: center; /* Center the cards */
+          padding: 20px;
+      }
+      .sensor-card, .movement-card {
+          background-color: #f9f9f9;
+          border: 1px solid #ddd;
+          border-radius: 8px;
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+          padding: 16px;
+          width: 200px;
+          text-align: center;
+          transition: transform 0.2s;
+      }
+      .sensor-card.warning {
+          background-color: #ffcccc; /* Light red background for warning */
+      }
+      .sensor-card:hover, .movement-card:hover {
+          transform: scale(1.05);
+      }
+      .sensor-card h2, .movement-card h2 {
+          margin: 0 0 10px 0;
+          font-size: 1.2em;
+      }
+      .sensor-card p, .movement-card p {
+          margin: 5px 0;
+          font-size: 0.9em;
+      }
+      /* Pagination Controls Styling */
+      .pagination-controls {
+          display: flex;
+          justify-content: center;
+          margin: 20px 0;
+      }
+      .pagination-controls button {
+          background-color: #007bff;
+          color: white;
+          border: none;
+          padding: 10px 20px;
+          margin: 0 5px;
+          border-radius: 5px;
+          cursor: pointer;
+      }
+      .pagination-controls button[disabled] {
+          background-color: #ccc;
+          cursor: not-allowed;
+      }
+      /* Date Filter Styling */
+      .date-filter {
+          display: flex;
+          justify-content: center;
+          margin: 20px 0;
+      }
+      .date-filter input {
+          padding: 10px;
+          margin: 0 5px;
+          border-radius: 5px;
+          border: 1px solid #ccc;
+      }
+      /* Divider Styling */
+      .divider {
+          width: 100%;
+          height: 2px;
+          background-color: #ddd;
+          margin: 20px 0;
+      }
+      .exit-button {
+          position: absolute;
+          top: 20px;
+          right: 20px;
+          padding: 10px 20px;
+          background: #f9f9f9;
+          font-size: 28px;
+          border-top-right-radius: 10px;
+          border-bottom-left-radius: 10px;
+          cursor: pointer;
+          transition: all 1s;
+      }
+
+      .exit-button:hover {
+          transform: scale(1.05);
+      }
+      
+
+  </style>
+</head>
+<body>
+    <h1>Página Utilizador</h1>
+    <div class="button-container">
+        <span class="btn" id="openCreateAreaForm">Registar Sistema Sensor</span>
+        <span class="btn" id="openRemoveAreaForm">Remover Sistema Sensor</span>
+    </div>
+    <span class="exit-button" id="exitButton">Terminar Sessão</span>
+    <h2>Dados Sensores</h2>
+    
+    <div id="overlay" class="overlay">
+        <div id="createAreaForm">
+            <h2>Registar Sistema Sensor</h2>
+            <div>
+                <label for="newAreaLocation">Área:</label>
+                <input type="text" id="newAreaLocation" placeholder="Introduza a Área">
+            </div>
+            <div>
+                <label for="idsensor">Id Sensor:</label>
+                <input type="text" id="idsensor" placeholder="Introduza o id do Sensor">
+            </div>
+            <div class="button-container">
+                <button id="createAreaButton">Criar</button>
+                <button id="cancelButton">Cancelar</button>
+            </div>
+        </div>
+        <div id="removeAreaForm">
+            <h2>Remover Sistema Sensor</h2>
+            <div>
+                <label for="sensorList">Escolha um Sensor para remover:</label>
+                <select id="sensorList"></select>
+            </div>
+            <div class="button-container">
+                <button id="removeAreaButton">Remover</button>
+                <button id="cancelRemoveButton">Cancelar</button>
+            </div>
+        </div>
+    </div>
+    <div id="sensorModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Dados dos Sensores</h2>
+            <div class="date-filter">
+                <label for="startDate">De:</label>
+                <input type="date" id="startDate">
+                <label for="endDate">Até:</label>
+                <input type="date" id="endDate">
+                <button id="applyDateFilter">Aplicar</button>
+            </div>
+            <div id="modalBody" hidden></div>
+            <div id="paginationControls" class="pagination-controls" hidden></div>
+            <div id="averagesContainer"></div> <!-- Container for averages -->
+            <canvas id="sensorChart" width="400" height="200" hidden></canvas>
+        </div>
+    </div>
+    
+    
+    <div id="movementModal" class="modal">
+        <div class="modal-content">
+            
+            <h2 id="movementModalTitle">Dados de Movimento</h2>
+            <div class="date-filter">
+                <label for="movementStartDate">De:</label>
+                <input type="date" id="movementStartDate">
+                <label for="movementEndDate">Até:</label>
+                <input type="date" id="movementEndDate">
+                <button id="applyMovementDateFilter">Apply</button>
+            </div>
+            <div id="movementModalBody" hidden></div>
+            <div id="movementPaginationControls" class="pagination-controls" hidden></div>
+            <canvas id="movementChart" width="400" height="200" hidden></canvas>
+        </div>
+    </div>
+  
+    <div id="sensorContainer" class="sensor-container"></div>
+    <div class="divider"></div>
+    <h2>Dados Movimento</h2>
+    <div id="movementContainer" class="sensor-container"></div>
+  
+    <script>
+        let currentPage = 1;
+        const limit = 10;
+        const token = localStorage.getItem('jwtToken');
+        let sensorChart, movementChart; // Define charts outside to ensure they're accessible
+        
+        document.getElementById('exitButton').addEventListener('click', function() {
+            localStorage.removeItem('jwtToken'); // Remove the JWT token
+            window.location.href = '/'; // Redirect to the login page
+        });
+
+
+        function fetchData(page) {
+            fetch(`/api/user-sensors?page=${page}&limit=${limit}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                renderSensors(data.data);
+                renderPaginationControls(data.page, data.totalPages);
+            })
+            .catch(error => console.error('Error fetching sensor data:', error));
+        }
+  
+        function fetchMovementData(page) {
+            fetch(`/api/movement-sensors?page=${page}&limit=${limit}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                renderMovements(data.data);
+                renderMovementPaginationControls(data.page, data.totalPages);
+            })
+            .catch(error => console.error('Error fetching movement data:', error));
+        }
+  
+        function renderSensors(data) {
+            const container = document.getElementById('sensorContainer');
+            container.innerHTML = ''; // Clear previous content
+            data.forEach(sensor => {
+                const card = document.createElement('div');
+                card.className = 'sensor-card';
+                if (sensor.temperature > 28 || sensor.temperature < 20) {
+                    card.classList.add('warning');
+                }
+                card.innerHTML = `
+                    <h2>${sensor.area || 'Unknown'}</h2>
+                    <p>Temperatura: ${sensor.temperature}°C</p>
+                    <p>Humidade: ${sensor.humidity}%</p>
+                    <p>Última Atualização: ${new Date(sensor.timestamp).toLocaleString()}</p>
+                `;
+                card.addEventListener('click', () => openSensorModal(sensor.id_sensor));
+                container.appendChild(card);
+            });
+        }
+  
+        function renderMovements(data) {
+            const container = document.getElementById('movementContainer');
+            container.innerHTML = ''; // Clear previous content
+            data.forEach(sensor => {
+                const card = document.createElement('div');
+                card.className = 'movement-card';
+                card.innerHTML = `
+                    <h2>${sensor.area || 'Unknown'}</h2>
+                    <p>Último Alerta: ${new Date(sensor.timestamp).toLocaleString()}</p>
+                `;
+                card.addEventListener('click', () => openMovementModal(sensor.id_sensor));
+                container.appendChild(card);
+            });
+        }
+  
+        function renderPaginationControls(page, totalPages) {
+            const controls = document.getElementById('paginationControls');
+            controls.innerHTML = ''; // Clear previous controls
+  
+            const prevButton = document.createElement('button');
+            prevButton.textContent = 'Previous';
+            prevButton.disabled = page === 1;
+            prevButton.addEventListener('click', () => {
+                if (page > 1) {
+                    currentPage--;
+                    fetchData(currentPage);
+                }
+            });
+            controls.appendChild(prevButton);
+  
+            const nextButton = document.createElement('button');
+            nextButton.textContent = 'Next';
+            nextButton.disabled = page === totalPages;
+            nextButton.addEventListener('click', () => {
+                if (page < totalPages) {
+                    currentPage++;
+                    fetchData(currentPage);
+                }
+            });
+            controls.appendChild(nextButton);
+  
+            const pageDisplay = document.createElement('span');
+            pageDisplay.textContent = ` Page ${page} of ${totalPages} `;
+            controls.appendChild(pageDisplay);
+        }
+  
+        function renderMovementPaginationControls(page, totalPages) {
+            const controls = document.getElementById('movementPaginationControls');
+            controls.innerHTML = ''; // Clear previous controls
+  
+            const prevButton = document.createElement('button');
+            prevButton.textContent = 'Previous';
+            prevButton.disabled = page === 1;
+            prevButton.addEventListener('click', () => {
+                if (page > 1) {
+                    currentPage--;
+                    fetchMovementData(currentPage);
+                }
+            });
+            controls.appendChild(prevButton);
+  
+            const nextButton = document.createElement('button');
+            nextButton.textContent = 'Next';
+            nextButton.disabled = page === totalPages;
+            nextButton.addEventListener('click', () => {
+                if (page < totalPages) {
+                    currentPage++;
+                    fetchMovementData(currentPage);
+                }
+            });
+            controls.appendChild(nextButton);
+  
+            const pageDisplay = document.createElement('span');
+            pageDisplay.textContent = ` Page ${page} of ${totalPages} `;
+            controls.appendChild(pageDisplay);
+        }
+
+        function openSensorModal(sensorId) {
+            document.getElementById('sensorModal').style.display = 'block'; // Display the modal
+            document.getElementById('sensorModal').dataset.sensorId = sensorId; // Store sensorId in modal
+            clearSensorModal(); // Clear the modal content when opened
+        }
+
+        document.getElementById('applyDateFilter').addEventListener('click', () => {
+            const sensorId = document.getElementById('sensorModal').dataset.sensorId;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            if (startDate && endDate) {
+                console.log('Apply button clicked with dates:', startDate, endDate);
+                loadSensorData(sensorId, 1, startDate, endDate);
+            }
+        });
+
+        function loadSensorData(sensorId, page, startDate, endDate) {
+            function fetchSensorData(page, startDate, endDate) {
+                let url = `/api/sensor-data/${sensorId}?page=${page}&limit=${limit}`;
+                if (startDate) url += `&startDate=${startDate}`;
+                if (endDate) url += `&endDate=${endDate}`;
+
+                console.log('Fetching sensor data with URL:', url);
+
+                fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('jwtToken')}`
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    const modalBody = document.getElementById('modalBody');
+                    let historyHtml = '<table><tr><th>Time</th><th>Temperature</th><th>Humidity</th></tr>';
+
+                    data.data.forEach(record => {
+                        historyHtml += `<tr>
+                            <td>${new Date(record.timestamp).toLocaleString()}</td>
+                            <td>${record.temperature}°C</td>
+                            <td>${record.humidity}%</td>
+                        </tr>`;
+                    });
+
+                    historyHtml += '</table>';
+                    modalBody.innerHTML = historyHtml;
+                    modalBody.hidden = false; // Show the table
+                    document.getElementById('paginationControls').hidden = false; // Show pagination controls
+                    renderSensorPaginationControls(page, data.totalPages);
+
+                    // Call function to fetch and render chart data
+                    fetchFullSensorData(sensorId, startDate, endDate);
+                })
+                .catch(error => console.error('Error loading sensor history:', error));
+            }
+
+            function renderSensorPaginationControls(page, totalPages) {
+                const controls = document.getElementById('paginationControls');
+                controls.innerHTML = ''; // Clear previous controls
+
+                const prevButton = document.createElement('button');
+                prevButton.textContent = 'Previous';
+                prevButton.disabled = page === 1;
+                prevButton.addEventListener('click', () => {
+                    if (page > 1) {
+                        page--;
+                        fetchSensorData(page, startDate, endDate);
+                    }
+                });
+                controls.appendChild(prevButton);
+
+                const nextButton = document.createElement('button');
+                nextButton.textContent = 'Next';
+                nextButton.disabled = page === totalPages;
+                nextButton.addEventListener('click', () => {
+                    if (page < totalPages) {
+                        page++;
+                        fetchSensorData(page, startDate, endDate);
+                    }
+                });
+                controls.appendChild(nextButton);
+
+                const pageDisplay = document.createElement('span');
+                pageDisplay.textContent = ` Page ${page} of ${totalPages} `;
+                controls.appendChild(pageDisplay);
+            }
+
+            fetchSensorData(page, startDate, endDate);
+        }
+
+
+
+        function fetchFullSensorData(sensorId, startDate, endDate) {
+            let url = `/api/sensor-data/${sensorId}?startDate=${startDate}&endDate=${endDate}&limit=10000`;
+
+            console.log('Fetching full sensor data with URL:', url);
+
+            fetch(url, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('jwtToken')}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                renderSensorChart(data.data);
+
+                // Calculate the averages
+                const totalTemperature = data.data.reduce((sum, record) => sum + record.temperature, 0);
+                const totalHumidity = data.data.reduce((sum, record) => sum + record.humidity, 0);
+                const averageTemperature = (totalTemperature / data.data.length).toFixed(2);
+                const averageHumidity = (totalHumidity / data.data.length).toFixed(2);
+
+                // Add the averages below the table
+                const averagesHtml = `
+                    <div id="averages">
+                        <p><strong>Average Temperature:</strong> ${averageTemperature}°C</p>
+                        <p><strong>Average Humidity:</strong> ${averageHumidity}%</p>
+                    </div>
+                `;
+                document.getElementById('averagesContainer').innerHTML = averagesHtml;
+            })
+            .catch(error => console.error('Error fetching full sensor data:', error));
+        }
+
+
+        function renderSensorChart(data) {
+            const ctx = document.getElementById('sensorChart').getContext('2d');
+            const labels = data.map(record => new Date(record.timestamp).toLocaleString());
+            const temperatureData = data.map(record => record.temperature);
+            const humidityData = data.map(record => record.humidity);
+
+            console.log('Rendering chart with data:', labels, temperatureData, humidityData);
+
+            if (sensorChart) {
+                sensorChart.destroy(); // Destroy existing chart instance
+            }
+
+            sensorChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Temperature (°C)',
+                            data: temperatureData,
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            fill: false,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Humidity (%)',
+                            data: humidityData,
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                            fill: false,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left'
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('sensorChart').hidden = false; // Show the chart
+        }
+
+        function clearSensorModal() {
+            document.getElementById('modalBody').innerHTML = ''; // Clear table
+            document.getElementById('modalBody').hidden = true; // Hide table
+            document.getElementById('paginationControls').innerHTML = ''; // Clear pagination controls
+            document.getElementById('paginationControls').hidden = true; // Hide pagination controls
+            document.getElementById('sensorChart').hidden = true; // Hide chart
+            document.getElementById('averagesContainer').innerHTML = ''; // Clear averages
+
+            if (sensorChart) {
+                sensorChart.destroy(); // Destroy existing chart instance
+            }
+        }
+
+        function openMovementModal(sensorId) {
+            document.getElementById('movementModal').style.display = 'block'; // Display the modal
+            document.getElementById('movementModal').dataset.sensorId = sensorId; // Store sensorId in modal
+            clearMovementModal(); // Clear the modal content when opened
+        }
+
+        document.getElementById('applyMovementDateFilter').addEventListener('click', () => {
+            const sensorId = document.getElementById('movementModal').dataset.sensorId;
+            const startDate = document.getElementById('movementStartDate').value;
+            const endDate = document.getElementById('movementEndDate').value;
+            if (startDate && endDate) {
+                loadMovementData(sensorId, 1, startDate, endDate);
+            }
+        });
+
+        function loadMovementData(sensorId, page, startDate, endDate) {
+            function fetchMovementData(page, startDate, endDate) {
+                let url = `/api/movement-data/${sensorId}?page=${page}&limit=${limit}`;
+                if (startDate) url += `&startDate=${startDate}`;
+                if (endDate) url += `&endDate=${endDate}`;
+
+                fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('jwtToken')}`
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    const modalBody = document.getElementById('movementModalBody');
+                    let historyHtml = '<table><tr><th>Time</th></tr>';
+                    data.data.forEach(record => {
+                        historyHtml += `<tr>
+                            <td>${new Date(record.timestamp).toLocaleString()}</td>
+                        </tr>`;
+                    });
+                    historyHtml += '</table>';
+                    modalBody.innerHTML = historyHtml;
+                    modalBody.hidden = false; // Show the table
+                    document.getElementById('movementPaginationControls').hidden = false; // Show pagination controls
+                    renderMovementPaginationControls(page, data.totalPages);
+                })
+                .catch(error => console.error('Error loading movement history:', error));
+            }
+
+            function renderMovementPaginationControls(page, totalPages) {
+                const controls = document.getElementById('movementPaginationControls');
+                controls.innerHTML = ''; // Clear previous controls
+
+                const prevButton = document.createElement('button');
+                prevButton.textContent = 'Previous';
+                prevButton.disabled = page === 1;
+                prevButton.addEventListener('click', () => {
+                    if (page > 1) {
+                        page--;
+                        fetchMovementData(page, startDate, endDate);
+                    }
+                });
+                controls.appendChild(prevButton);
+
+                const nextButton = document.createElement('button');
+                nextButton.textContent = 'Next';
+                nextButton.disabled = page === totalPages;
+                nextButton.addEventListener('click', () => {
+                    if (page < totalPages) {
+                        page++;
+                        fetchMovementData(page, startDate, endDate);
+                    }
+                });
+                controls.appendChild(nextButton);
+
+                const pageDisplay = document.createElement('span');
+                pageDisplay.textContent = ` Page ${page} of ${totalPages} `;
+                controls.appendChild(pageDisplay);
+            }
+
+            fetchMovementData(page, startDate, endDate);
+        }
+
+        function clearMovementModal() {
+            document.getElementById('movementModalBody').innerHTML = ''; // Clear table
+            document.getElementById('movementModalBody').hidden = true; // Hide table
+            document.getElementById('movementPaginationControls').innerHTML = ''; // Clear pagination controls
+            document.getElementById('movementPaginationControls').hidden = true; // Hide pagination controls
+        }
+
+        function fetchSensorsForRemoval() {
+            fetch('/api/user-sensors', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const sensorList = document.getElementById('sensorList');
+                sensorList.innerHTML = ''; // Clear previous options
+                data.data.forEach(sensor => {
+                    const option = document.createElement('option');
+                    option.value = sensor.id_sensor;
+                    option.textContent = `${sensor.area} - ${sensor.id_sensor}`;
+                    sensorList.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error fetching sensors for removal:', error));
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!token) {
+                window.location.href = '/login.html'; // Redirect to login if no token is found
+                return;
+            }
+
+            document.getElementById('openCreateAreaForm').addEventListener('click', function() {
+                document.getElementById('createAreaForm').style.display = 'block';
+                document.getElementById('overlay').style.display = 'flex';
+            });
+
+            document.getElementById('openRemoveAreaForm').addEventListener('click', function() {
+                document.getElementById('removeAreaForm').style.display = 'block';
+                document.getElementById('overlay').style.display = 'flex';
+                fetchSensorsForRemoval(); // Fetch sensors for removal when the form is opened
+            });
+
+            document.getElementById('cancelButton').addEventListener('click', function() {
+                document.getElementById('createAreaForm').style.display = 'none';
+                document.getElementById('overlay').style.display = 'none';
+            });
+
+            document.getElementById('cancelRemoveButton').addEventListener('click', function() {
+                document.getElementById('removeAreaForm').style.display = 'none';
+                document.getElementById('overlay').style.display = 'none';
+            });
+
+            document.getElementById('createAreaButton').addEventListener('click', createNewArea);
+            document.getElementById('removeAreaButton').addEventListener('click', removeSensor);
+
+            // Close modal when clicking outside of it
+            window.onclick = function(event) {
+                const overlay = document.getElementById('overlay');
+                const sensorModal = document.getElementById('sensorModal');
+                const movementModal = document.getElementById('movementModal');
+                if (event.target === overlay) {
+                    document.getElementById('createAreaForm').style.display = 'none';
+                    document.getElementById('removeAreaForm').style.display = 'none';
+                    overlay.style.display = 'none';
+                }
+                if (event.target === sensorModal) {
+                    sensorModal.style.display = 'none';
+                    clearSensorModal(); // Clear the modal content when closed
+                }
+                if (event.target === movementModal) {
+                    movementModal.style.display = 'none';
+                    clearMovementModal(); // Clear the modal content when closed
+                }
+            }
+
+            fetchData(currentPage);
+            fetchMovementData(currentPage);
+        });
+
+        async function createNewArea() {
+            const newAreaLocation = document.getElementById('newAreaLocation').value;
+            const idsensor = document.getElementById('idsensor').value; 
+            if ((!newAreaLocation) || (!idsensor)) {
+                alert('Preencha todos os campos!');
+                return;
+            }
+            try {
+                const response = await fetch('/api/areas', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ location: newAreaLocation, id_sensor: idsensor })
+                });
+                if (!response.ok) {
+                    throw new Error('Failed to create area: ' + response.statusText);
+                }
+                document.getElementById('createAreaForm').style.display = 'none';
+                document.getElementById('overlay').style.display = 'none';
+                fetchData(currentPage); // Refresh the data to show the new sensor
+    } catch (error) {
+        console.error('Failed to create area:', error);
+        alert('Failed to create area. Error: ' + error.message);
+    }
+
+    
+
+}
+
+async function removeSensor() {
+        const sensorId = document.getElementById('sensorList').value; 
+        console.log('Removing sensor', sensorId);
+        if (!sensorId) {
+            alert('Por favor, selecione um sensor para remover!');
+            return;
+        }
+        try {
+            const response = await fetch(`/api/remover-sensor/${sensorId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('jwtToken')}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (!response.ok) {
+                throw new Error('Failed to remove sensor: ' + response.statusText);
+            }
+            alert('Sensor removido com sucesso!');
+            document.getElementById('removeAreaForm').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+            fetchData(currentPage); // Refresh the data to update the sensor list
+            fetchMovementData(currentPage); // Refresh the data to update the distance
+        } catch (error) {
+            console.error('Failed to remove sensor:', error);
+            alert('Failed to remove sensor. Error: ' + error.message);
+        }
+    }
+
+
+    </script>
+  </body>
+</html>

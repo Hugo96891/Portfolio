@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registo</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .registration-container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+        }
+        label {
+            display: block;
+            text-align: left;
+            margin: 10px 0 5px;
+        }
+        input[type="text"],
+        select {
+            width: calc(100% - 20px);
+            padding: 8px 10px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        input[type="submit"] {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        input[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+        a {
+            display: block;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #007bff;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="registration-container">
+        <a href="/">Voltar à página anterior</a>
+        <h1>Registo de Utilizador</h1>
+        <form id="registrationForm">
+            <label for="username">Nome de Utilizador:</label>
+            <input type="text" id="username" name="username" required><br>
+            <label for="password">Password:</label>
+            <input type="text" id="password" name="password" required><br>
+            <label for="role">Cargo:</label>
+            <select id="role" name="role">
+              <option value="user">Utilizador</option>
+            </select><br>
+            <input type="hidden" name="action" value="add_user">
+            <input type="submit" value="Adicionar">
+        </form>
+        <div id="alertMessage" style="display: none; color: red; margin-top: 10px;"></div>
+    </div>
+    <script>
+        document.getElementById('registrationForm').addEventListener('submit', async function(event) {
+            event.preventDefault(); // Prevent the default form submission
+
+            const form = event.target;
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch('/registo', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(Object.fromEntries(formData))
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    window.location.href = '/?success=Registration+successful';
+                } else {
+                    document.getElementById('alertMessage').textContent = result.message;
+                    document.getElementById('alertMessage').style.display = 'block';
+                    form.reset(); // Clear the input fields
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('alertMessage').textContent = 'Failed to register user. Please try again.';
+                document.getElementById('alertMessage').style.display = 'block';
+                form.reset(); // Clear the input fields
+            }
+        });
+    </script>
+</body>
+</html>

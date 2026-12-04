@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard do Administrador</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif; /* Melhora a fonte para leitura */
+            background-color: #f4f9ff; /* Um azul muito claro para o fundo da página */
+            color: #333; /* Cor do texto para contraste */
+        }
+        h1, h4 {
+            color: #204056; /* Um azul mais escuro para títulos */
+        }
+        #tableContainer, #temperatureChartContainer, #humidityChartContainer, #movimentoTableContainer {
+            display: none;
+            margin: 20px 0;
+        }
+        #temperatureChartContainer, #humidityChartContainer {
+            width: 600px;
+            height: 400px;
+            margin-left: 0;
+            margin-right: auto;
+        }
+        table {
+            width: 80%;
+            border-collapse: collapse;
+            box-shadow: 0 2px 15px rgba(65, 105, 225, 0.1); /* Sombra azul para as tabelas */
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #d3e0ea; /* Borda em um azul claro */
+            text-align: left;
+        }
+        th {
+            background-color: #007BFF; /* Azul mais vibrante para cabeçalhos de tabelas */
+            color: #ffffff; /* Texto branco para contraste */
+        }
+        tr:nth-child(even) {
+            background-color: #e9f1f7; /* Um azul muito suave para linhas alternadas */
+        }
+        tr:hover {
+            background-color: #b8d3f1; /* Azul mais destacado para hover */
+        }
+        #optionsButtonContainer {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+        }
+        #optionsButton {
+            padding: 8px 16px;
+            background-color: #0056b3; /* Um azul escuro para o botão de opções */
+            border: none; /* Sem borda */
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #fff; /* Texto branco para contraste */
+        }
+        #exitButton {
+            padding: 8px 16px;
+            background-color: #d9534f; /* Um vermelho escuro para o botão de saída */
+            border: none; /* Sem borda */
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #fff; /* Texto branco para contraste */
+            margin-left: 10px; /* Espaço entre os botões */
+        }
+        .pagination button {
+            background-color: #007bff; /* Cor consistente para botões de paginação */
+            color: white; /* Texto em branco */
+            border-radius: 5px; /* Bordas arredondadas */
+            border: none; /* Sem borda */
+        }
+        @media screen and (max-width: 600px) {
+            th, td {
+                padding: 8px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Dashboard do Administrador</h1>
+
+    <div class="container">
+        <h4>Tabela de dados</h4>
+        <select id="sensorSelectData">
+            <option value="">Selecione um sensor</option>
+            <!-- Opções de sensor_id serão inseridas aqui pelo script -->
+        </select>
+        <label for="startDate">De:</label>
+        <input type="date" id="startDate" name="startDate">
+        <label for="endDate">Até:</label>
+        <input type="date" id="endDate" name="endDate">
+        <button id="btnDados">Mostrar Tabela</button>
+        <div id="tableContainer">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Sensor ID</th>
+                        <th>Timestamp</th>
+                        <th>Temperature (ºC)</th>
+                        <th>Humidity (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Os dados da tabela serão inseridos aqui pelo script -->
+                </tbody>
+                <div class="pagination">
+                    <button data-table="#tableContainer" data-delta="-1">Anterior</button>
+                    <span>1 of X</span>
+                    <button data-table="#tableContainer" data-delta="1">Próximo</button>
+                </div>
+            </table>
+        </div>
+    </div>
+
+    <div class="container">
+        <h4>Tabela de Movimento</h4>
+        <select id="sensorSelectMovement">
+            <option value="">Selecione um sensor</option>
+            <!-- Opções de sensor_id serão inseridas aqui pelo script -->
+        </select>
+        <label for="startDateMovement">De:</label>
+        <input type="date" id="startDateMovement" name="startDate">
+        <label for="endDateMovement">Até:</label>
+        <input type="date" id="endDateMovement" name="endDate">
+        <button id="btnMovimento">Mostrar Dados de Movimento</button>
+        <div id="movimentoTableContainer">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>ID Sensor</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Dados de movimento serão inseridos aqui pelo script -->
+                </tbody>
+                <div class="pagination">
+                    <button data-table="#movimentoTableContainer" data-delta="-1">Anterior</button>
+                    <span>1 of X</span>
+                    <button data-table="#movimentoTableContainer" data-delta="1">Próximo</button>
+                </div>
+            </table>
+        </div>
+    </div>
+
+    <div class="container">
+        <h4>Gráfico de Temperatura</h4>
+        <select id="sensorSelectTemp">
+            <option value="">Selecione um sensor</option>
+            <!-- Opções de sensor_id serão inseridas aqui pelo script -->
+        </select>
+        <label for="startDateTemp">De:</label>
+        <input type="date" id="startDateTemp" name="startDate">
+        <label for="endDateTemp">Até:</label>
+        <input type="date" id="endDateTemp" name="endDate">
+        <button id="btnTemperatura">Mostrar Gráfico de Temperatura</button>
+        <div id="temperatureChartContainer">
+            <canvas id="temperatureChart"></canvas>
+        </div>
+    </div>
+
+    <div class="container">
+        <h4>Gráfico de Humidade</h4>
+        <select id="sensorSelectHum">
+            <option value="">Selecione um sensor</option>
+            <!-- Opções de sensor_id serão inseridas aqui pelo script -->
+        </select>
+        <label for="startDateHum">De:</label>
+        <input type="date" id="startDateHum" name="startDate">
+        <label for="endDateHum">Até:</label>
+        <input type="date" id="endDateHum" name="endDate">
+        <button id="btnHumidade">Mostrar Gráfico de Humidade</button>
+        <div id="humidityChartContainer">
+            <canvas id="humidityChart"></canvas>
+        </div>
+    </div>
+
+    <div id="optionsButtonContainer">
+        <button id="optionsButton" onclick="redirectToOptionsPage()">Opções</button>
+        <button id="exitButton" onclick="redirectToLoginPage()">Sair</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function redirectToOptionsPage() {
+            window.location.href = 'opcoes.html'; 
+        }
+
+        function redirectToLoginPage() {
+            localStorage.removeItem('jwtToken'); // Remove the JWT token
+            window.location.href = '/'; // Redirect to the login page
+        }
+    </script>
+</body>
+</html>

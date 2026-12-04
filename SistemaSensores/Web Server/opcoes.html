@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página de Opções</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        .buttonContainer, .UsersbuttonContainer, .SensorsbuttonContainer {
+            margin: 20px 0; /* Espaçamento entre os botões */
+            padding-left: 20px; /* Espaçamento da esquerda para os botões */
+            display: flex; /* Usa flexbox para alinhamento */
+            justify-content: left; /* Alinha o botão à esquerda */
+        }
+
+        h1 {
+            color: #0056b3;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        button {
+            display: block;
+            width: auto; /* Auto para ajustar ao conteúdo */
+            min-width: 150px; /* Largura mínima do botão */
+            background: #0056d3; /* Cor primária dos botões */
+            color: #fff; /* Texto branco para melhor contraste */
+            border: none;
+            padding: 10px 20px; /* Padding ajustado para o texto */
+            border-radius: 5px; /* Bordas arredondadas */
+            font-size: 16px;
+            cursor: pointer;
+            text-align: center; /* Texto centrado dentro do botão */
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2); /* Sombra para efeito 3D */
+            transition: background-color 0.3s; /* Transição suave para hover */
+            
+        }
+
+        button:hover {
+            background-color: #003580; /* Cor mais escura no hover */
+            transform: scale(1.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            display: none; /* Mantendo a tabela escondida inicialmente */
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            border-radius: 10px;
+        }
+
+        .close {
+            color: #aaaaaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #000;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        #sensorList {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        #sensorList li {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            cursor: pointer;
+        }
+
+        #sensorList li:hover,
+        #sensorList li.selected {
+            background-color: #b8d3f1;
+        }
+
+        .backButtonContainer {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+        }
+
+        .backButton {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .backButton:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="backButtonContainer">
+        <a href="dashboard.html" class="backButton">Voltar</a>
+    </div>
+
+    <h1>Página Utilizador</h1>
+    <table id="usersTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Utilizador</th>
+                <th>Cargo</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- User data will be populated here -->
+        </tbody>
+    </table>
+    <button id="usersButton">Carregar Utilizadores</button>
+
+    <!-- Add this modal to the body -->
+    <div id="sensorModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modalTitle">Selecione um Sensor</h2>
+            <ul id="sensorList"></ul>
+            <button id="confirmButton">Confirm</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const usersTable = document.getElementById('usersTable');
+            const usersButton = document.getElementById('usersButton');
+            const sensorModal = document.getElementById('sensorModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const sensorList = document.getElementById('sensorList');
+            const confirmButton = document.getElementById('confirmButton');
+            let currentAction = null;
+            let currentUserId = null;
+
+            usersButton.addEventListener('click', function() {
+                if (usersTable.style.display === 'none' || usersTable.style.display === '') {
+                    fetchUsersData();
+                } else {
+                    usersTable.style.display = 'none';
+                }
+            });
+
+            usersTable.addEventListener('click', function(event) {
+                if (event.target.className === 'removeButton') {
+                    const userId = event.target.dataset.userid;
+                    const row = event.target.closest('tr');
+                    removeUser(userId, row);
+                }
+            });
+
+            async function fetchUsersData() {
+                try {
+                    const response = await fetch('/utilizadores-data');
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch data: ' + response.statusText);
+                    }
+                    const users = await response.json();
+                    updateTable(users);
+                    usersTable.style.display = 'table';
+                } catch (error) {
+                    console.error('Error fetching users data:', error);
+                }
+            }
+
+            function updateTable(users) {
+                const tbody = usersTable.getElementsByTagName('tbody')[0];
+                tbody.innerHTML = ''; // Limpa a tabela antes de adicionar novos dados
+                users.forEach(user => {
+                    const row = tbody.insertRow();
+                    row.insertCell().textContent = user.id_utilizador;
+                    row.insertCell().textContent = user.utilizador;
+                    row.insertCell().textContent = user.cargo;
+
+                    const cargoCell = row.insertCell();
+                    const select = document.createElement('select');
+                    select.dataset.userid = user.id_utilizador;
+                    ['admin', 'user'].forEach(cargo => { // Exemplo de cargos
+                        const option = document.createElement('option');
+                        option.textContent = cargo;
+                        option.value = cargo;
+                        if (cargo === user.cargo) option.selected = true;
+                        select.appendChild(option);
+                    });
+                    cargoCell.appendChild(select);
+                    console.log('Adicionando evento de mudança ao select');
+                    // Associar evento de mudança de seleção à função changeUserRole
+                    select.addEventListener('change', (event) => {
+                        const newRole = event.target.value; // Obtém o novo valor do cargo
+                        console.log("Novo cargo:", newRole);
+                        const userId = event.target.dataset.userid; // Obtém o ID do usuário
+                        changeUserRole(userId, newRole); // Chama a função com o novo valor e o ID do usuário
+                    });
+
+                    const actionsCell = row.insertCell();
+
+                    const removeButton = document.createElement('button');
+                    removeButton.textContent = 'Remover';
+                    removeButton.className = 'removeButton';
+                    removeButton.addEventListener('click', () => row.remove());
+                    removeButton.dataset.userid = user.id_utilizador; // Adiciona o ID do usuário como data-attribute
+                    actionsCell.appendChild(removeButton);
+
+                    const associateButton = document.createElement('button');
+                    associateButton.textContent = 'Associar Sensor';
+                    associateButton.className = 'associateButton';
+                    associateButton.dataset.userid = user.id_utilizador;
+                    associateButton.addEventListener('click', () => showAssociateSensorModal(user.id_utilizador));
+                    actionsCell.appendChild(associateButton);
+
+                    const dissociateButton = document.createElement('button');
+                    dissociateButton.textContent = 'Desassociar Sensor';
+                    dissociateButton.className = 'dissociateButton';
+                    dissociateButton.dataset.userid = user.id_utilizador;
+                    dissociateButton.addEventListener('click', () => showDissociateSensorModal(user.id_utilizador));
+                    actionsCell.appendChild(dissociateButton);
+                });
+            }
+
+            async function removeUser(userId) {
+                if (!confirm('Tem certeza que deseja remover este utilizador?')) return;
+                try {
+                    const response = await fetch(`/utilizadores/${userId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('jwtToken')}`
+                        }
+                    });
+                    if (!response.ok) {
+                        throw new Error('Falha ao remover o utilizador: ' + response.statusText);
+                    }
+
+                    await fetchUsersData(); // Atualiza a tabela após a remoção bem-sucedida
+                    console.log('Utilizador removido com sucesso.');
+                } catch (error) {
+                    console.error('Erro ao remover o utilizador:', error);
+                }
+            }
+
+            async function changeUserRole(userId, newRole) {
+                if (!confirm('Confirma a alteração do cargo?')) return;
+                try {
+                    const response = await fetch(`/utilizadores/${userId}/role?newRole=${encodeURIComponent(newRole)}`, {
+                        method: 'PUT'
+                    });
+                    if (!response.ok) {
+                        throw new Error('Falha ao atualizar o cargo: ' + response.statusText);
+                    }
+
+                    console.log('Cargo atualizado com sucesso.');
+                    await fetchUsersData();
+                } catch (error) {
+                    console.error('Erro ao atualizar o cargo do utilizador:', error);
+                }
+            }
+
+            async function showAssociateSensorModal(userId) {
+                currentAction = 'associate';
+                currentUserId = userId;
+                modalTitle.textContent = 'Selecione um Sistema Sensor para Associar';
+                confirmButton.textContent = 'Associate';
+                sensorList.innerHTML = '';
+                try {
+                    const response = await fetch('/api/sensors');
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch sensors: ' + response.statusText);
+                    }
+                    const sensors = await response.json();
+                    sensors.forEach(sensor => {
+                        const li = document.createElement('li');
+                        li.textContent = sensor.id_sensor;
+                        li.dataset.sensorid = sensor.id_sensor;
+                        li.addEventListener('click', () => {
+                            document.querySelectorAll('#sensorList li').forEach(li => li.classList.remove('selected'));
+                            li.classList.add('selected');
+                        });
+                        sensorList.appendChild(li);
+                    });
+                    sensorModal.style.display = 'block';
+                } catch (error) {
+                    console.error('Error fetching sensors:', error);
+                }
+            }
+
+            async function showDissociateSensorModal(userId) {
+                currentAction = 'dissociate';
+                currentUserId = userId;
+                modalTitle.textContent = 'Selecione um Sistema Sensor para Desassociar';
+                confirmButton.textContent = 'Dissociate';
+                sensorList.innerHTML = '';
+                try {
+                    const response = await fetch(`/api/user/${userId}/sensors`);
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch user sensors: ' + response.statusText);
+                    }
+                    const sensors = await response.json();
+                    sensors.forEach(sensor => {
+                        const li = document.createElement('li');
+                        li.textContent = sensor.id_sensor;
+                        li.dataset.sensorid = sensor.id_sensor;
+                        li.addEventListener('click', () => {
+                            document.querySelectorAll('#sensorList li').forEach(li => li.classList.remove('selected'));
+                            li.classList.add('selected');
+                        });
+                        sensorList.appendChild(li);
+                    });
+                    sensorModal.style.display = 'block';
+                } catch (error) {
+                    console.error('Error fetching user sensors:', error);
+                }
+            }
+
+            confirmButton.addEventListener('click', async function() {
+                const selectedSensor = document.querySelector('#sensorList li.selected');
+                if (!selectedSensor) {
+                    alert('Please select a sensor.');
+                    return;
+                }
+                const sensorId = selectedSensor.dataset.sensorid;
+                if (currentAction === 'associate') {
+                    await associateSensor(currentUserId, sensorId);
+                } else if (currentAction === 'dissociate') {
+                    await dissociateSensor(currentUserId, sensorId);
+                }
+                sensorModal.style.display = 'none';
+            });
+
+            async function associateSensor(userId, sensorId) {
+                try {
+                    const response = await fetch(`/api/users/${userId}/sensors`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('jwtToken')}`
+                        },
+                        body: JSON.stringify({ sensorId })
+                    });
+                    if (!response.ok) {
+                        throw new Error('Falha ao associar o sensor: ' + response.statusText);
+                    }
+                    alert('Sensor associado com sucesso.');
+                } catch (error) {
+                    console.error('Erro ao associar o sensor:', error);
+                }
+            }
+
+            async function dissociateSensor(userId, sensorId) {
+                try {
+                    const response = await fetch(`/api/users/${userId}/sensors/${sensorId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('jwtToken')}`
+                        }
+                    });
+                    if (!response.ok) {
+                        throw new Error('Falha ao dissociar o sensor: ' + response.statusText);
+                    }
+                    alert('Sensor dissociado com sucesso.');
+                } catch (error) {
+                    console.error('Erro ao dissociar o sensor:', error);
+                }
+            }
+
+            // Close the modal when the user clicks on <span> (x)
+            document.querySelector('.close').onclick = function() {
+                sensorModal.style.display = 'none';
+            }
+
+            // Close the modal when the user clicks outside of it
+            window.onclick = function(event) {
+                if (event.target == sensorModal) {
+                    sensorModal.style.display = 'none';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
